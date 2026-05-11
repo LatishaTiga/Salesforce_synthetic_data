@@ -1,0 +1,306 @@
+synthetic_crm_priors:
+
+  - variable_name: visitor_to_lead_rate
+    distribution: beta
+    applies_to:
+      - leads
+      - campaigns
+    formula: "$V \\sim \\text{Beta}(\\alpha, \\beta)$"
+
+    parameter_defaults:
+      alpha: 1.8
+      beta: 98.2
+
+    confidence: "Very High"
+
+    tunable_ranges:
+      alpha:
+        min: 1.0
+        max: 5.0
+      beta:
+        min: 95.0
+        max: 99.0
+
+  - variable_name: lead_to_mql_conversion
+    distribution: beta_bernoulli
+    applies_to:
+      - leads
+      - opportunities
+    formula: "$P(\\text{MQL} \\mid \\text{Lead}) \\sim \\text{Bernoulli}(p)$ where $p \\sim \\text{Beta}(\\alpha, \\beta)$"
+
+    parameter_defaults:
+      alpha: 35.0
+      beta: 65.0
+
+    confidence: "Very High"
+
+    tunable_ranges:
+      alpha:
+        min: 20.0
+        max: 45.0
+      beta:
+        min: 55.0
+        max: 80.0
+
+  - variable_name: mql_to_sql_conversion
+    distribution: exponential_decay
+    applies_to:
+      - leads
+      - opportunities
+    formula: "$P(\\text{SQL}) = P_{\\text{base}} \\cdot e^{-k \\cdot \\max(0, \\Delta t - 24)}$"
+
+    parameter_defaults:
+      P_base_alpha: 13.0
+      P_base_beta: 87.0
+      k: 0.047
+
+    confidence: "High"
+
+    tunable_ranges:
+      P_base_alpha:
+        min: 11.0
+        max: 19.0
+      k:
+        min: 0.02
+        max: 0.10
+
+  - variable_name: pipeline_coverage_ratio
+    distribution: gaussian
+    applies_to:
+      - opportunities
+      - forecasts
+    formula: "$C_{\\text{Services}} \\sim \\mathcal{N}(\\mu, \\sigma^2)$"
+
+    parameter_defaults:
+      mu: 2.5
+      sigma: 0.2
+
+    confidence: "High"
+
+    tunable_ranges:
+      mu:
+        min: 2.0
+        max: 3.0
+      sigma:
+        min: 0.1
+        max: 0.5
+
+  - variable_name: velocity_by_lead_source
+    distribution: multiplicative_scalar
+    applies_to:
+      - opportunities
+      - leads
+    formula: "$T_{\\text{total}} = \\mathbb{E} \\cdot \\gamma_{\\text{source}}$"
+
+    parameter_defaults:
+      gamma_referral_mu: 0.6
+      gamma_inbound_mu: 0.8
+      gamma_outbound_mu: 1.4
+      variance: 0.01
+
+    confidence: "High"
+
+    tunable_ranges:
+      gamma_referral_mu:
+        min: 0.4
+        max: 0.8
+      gamma_outbound_mu:
+        min: 1.1
+        max: 1.8
+
+  - variable_name: win_probability_by_acv
+    distribution: logistic
+    applies_to:
+      - opportunities
+    formula: "$P(\\text{Won}) = \\frac{1}{1 + e^{-(\\beta_0 + \\beta_1 \\ln(\\text{ACV}))}}$"
+
+    parameter_defaults:
+      beta0: 2.19
+      beta1: -0.35
+
+    confidence: "Very High"
+
+    tunable_ranges:
+      beta0:
+        min: 1.5
+        max: 3.0
+      beta1:
+        min: -0.5
+        max: -0.1
+
+  - variable_name: sales_cycle_duration
+    distribution: lognormal
+    applies_to:
+      - opportunities
+    formula: "$T_{\\text{close}} \\sim \\text{LogNormal}(\\mu, \\sigma^2)$"
+
+    parameter_defaults:
+      mu_base: 4.43
+      sigma: 0.6
+
+    confidence: "Very High"
+
+    tunable_ranges:
+      mu_base:
+        min: 3.5
+        max: 5.5
+      sigma:
+        min: 0.3
+        max: 1.2
+
+  - variable_name: stage_duration_proportions
+    distribution: dirichlet
+    applies_to:
+      - opportunity_history
+    formula: "$(p_1, p_2, p_3, p_4) \\sim \\text{Dirichlet}(\\alpha_1, \\alpha_2, \\alpha_3, \\alpha_4)$"
+
+    parameter_defaults:
+      alpha_1: 17.0
+      alpha_2: 32.0
+      alpha_3: 28.0
+      alpha_4: 26.0
+
+    confidence: "High"
+
+    tunable_ranges:
+      alpha_scale:
+        min: 0.5
+        max: 2.0
+
+  - variable_name: post_proposal_win_rate_modifier
+    distribution: multiplicative_modifier
+    applies_to:
+      - opportunities
+    formula: "$P(\\text{Won} \\mid \\text{Stage} \\geq \\text{Proposal}) = P_{\\text{base}} \\cdot M_{\\text{stage}}$"
+
+    parameter_defaults:
+      M_stage: 2.0
+
+    confidence: "High"
+
+    tunable_ranges:
+      M_stage:
+        min: 1.5
+        max: 2.5
+
+  - variable_name: buying_committee_size
+    distribution: poisson
+    applies_to:
+      - opportunity_contact_roles
+    formula: "$k \\sim \\text{Poisson}\\left(2 + 0.05 \\cdot \\frac{\\text{ACV}}{1000}\\right)$"
+
+    parameter_defaults:
+      base_lambda: 2.0
+      acv_scalar: 0.05
+
+    confidence: "Very High"
+
+    tunable_ranges:
+      base_lambda:
+        min: 1.0
+        max: 4.0
+      acv_scalar:
+        min: 0.01
+        max: 0.10
+
+  - variable_name: win_rate_multithreading_modifier
+    distribution: multiplicative_modifier
+    applies_to:
+      - opportunities
+    formula: "$P(\\text{Won})_{\\text{mod}} = P_{\\text{Won}} \\cdot M_e$"
+
+    parameter_defaults:
+      M_e_low: 0.60
+      M_e_high: 1.42
+      threshold_high: 4
+
+    confidence: "Very High"
+
+    tunable_ranges:
+      M_e_low:
+        min: 0.40
+        max: 0.80
+      M_e_high:
+        min: 1.20
+        max: 1.80
+
+  - variable_name: internal_team_size
+    distribution: poisson
+    applies_to:
+      - users
+      - opportunities
+    formula: "$\\text{Team} \\sim \\text{Poisson}(\\lambda \\mid \\text{Outcome})$"
+
+    parameter_defaults:
+      lambda_won: 4.5
+      lambda_lost: 2.7
+
+    confidence: "Medium"
+
+    tunable_ranges:
+      lambda_won:
+        min: 3.0
+        max: 6.0
+      lambda_lost:
+        min: 1.5
+        max: 3.5
+
+  - variable_name: digital_interaction_regional_scalar
+    distribution: regional_scalar
+    applies_to:
+      - activities
+      - campaigns
+    formula: "$\\lambda_{\\text{region}} = \\lambda_{\\text{NA}} \\cdot S_{\\text{region}}$"
+
+    parameter_defaults:
+      S_EU: 1.30
+      S_APAC: 1.08
+
+    confidence: "High"
+
+    tunable_ranges:
+      S_EU:
+        min: 1.10
+        max: 1.50
+      S_APAC:
+        min: 0.90
+        max: 1.20
+
+  - variable_name: regional_churn_risk_modifier
+    distribution: hazard_scalar
+    applies_to:
+      - accounts
+      - contracts
+    formula: "$h_0(\\text{NA}) = S_{\\text{churn}} \\cdot h_0(\\text{EU})$"
+
+    parameter_defaults:
+      S_churn: 1.15
+
+    confidence: "High"
+
+    tunable_ranges:
+      S_churn:
+        min: 1.05
+        max: 1.30
+
+  - variable_name: touchpoints_per_deal
+    distribution: negative_binomial
+    applies_to:
+      - activities
+      - opportunities
+    formula: "$T \\sim \\text{NegativeBinomial}(\\mu = \\beta_0 + \\beta_1 \\cdot \\frac{\\text{ACV}}{1000}, \\theta)$"
+
+    parameter_defaults:
+      beta0: 5.0
+      beta1: 0.15
+      theta: 2.0
+
+    confidence: "Very High"
+
+    tunable_ranges:
+      beta0:
+        min: 3.0
+        max: 10.0
+      beta1:
+        min: 0.05
+        max: 0.50
